@@ -51,7 +51,7 @@ export default function History() {
     });
   if (sort === "Oldest first") shown.reverse();
   return (
-    <div className="stack">
+    <div className="stack history">
       <Stats
         values={{
           "Total orders": all.length,
@@ -72,8 +72,8 @@ export default function History() {
                 onChange={(e) => find(e.target.value)}
                 placeholder={
                   student
-                    ? "Document name or order ID"
-                    : "Student, document or order ID"
+                    ? "Document or order ID"
+                    : "Name, file or order ID"
                 }
               />
             </div>
@@ -120,7 +120,7 @@ export default function History() {
             columns={
               student
                 ? ["Document", "Date", "Cost", "Status"]
-                : ["Order ID", "Student", "Document", "Amount", "Status"]
+                : ["Order / Document", "Student", "Amount", "Status"]
             }
           >
             {shown.map((o) => (
@@ -129,17 +129,14 @@ export default function History() {
                   <button className="textlink" onClick={() => setId(o.id)}>
                     {student ? o.original_name : o.order_number}
                   </button>
-                  {student && <small>{o.order_number}</small>}
+                  <small>{student ? o.order_number : o.original_name}</small>
                 </td>
                 {student ? (
                   <td>{date(o.created_at)}</td>
                 ) : (
-                  <>
-                    <td>{o.student_name}</td>
-                    <td>{o.original_name}</td>
-                  </>
+                  <td>{o.student_name}<small>{new Date(o.created_at).toLocaleString()}</small></td>
                 )}
-                <td>{money(o.total_amount)}</td>
+                <td>{money(o.total_amount)}{!student && <small>{o.paid_at ? "Paid" : "Unpaid"}</small>}</td>
                 <td>
                   <Status value={o.status} />
                 </td>

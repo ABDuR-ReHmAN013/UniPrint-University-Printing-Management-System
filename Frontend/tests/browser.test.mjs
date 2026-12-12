@@ -147,13 +147,10 @@ test(
         .getByRole("button", { name: "Double-sided", exact: true })
         .click();
       await s.getByRole("button", { name: "Review order" }).click();
+      await s.getByText(/^4 printed pages/).waitFor();
       assert.equal(
-        await s
-          .locator("dl div")
-          .filter({ hasText: "Printed pages" })
-          .locator("dd")
-          .textContent(),
-        "4",
+        await s.locator("dl div").filter({ hasText: "Physical sheets" }).locator("dd").textContent(),
+        "2",
       );
       await s.getByRole("button", { name: "Edit order" }).click();
       assert.equal(await s.getByLabel("Number of copies").inputValue(), "2");
@@ -170,17 +167,20 @@ test(
       await o.getByRole("link", { name: "Print queue", exact: true }).click();
       const row = o.getByRole("row").filter({ hasText: name });
       await row.getByRole("button", { name: "Accept", exact: true }).click();
+      await o.getByRole("button", { name: "Confirm change" }).click();
       await row.getByRole("button", { name: /View print settings/ }).click();
       await o
         .getByRole("dialog")
-        .getByText("Double-sided", { exact: true })
+        .getByText(/Double-sided/)
         .waitFor();
       await o.keyboard.press("Escape");
       const dl = o.waitForEvent("download");
       await row.getByRole("button", { name: "Download " + name }).click();
       assert.equal((await dl).suggestedFilename(), name);
       await row.getByRole("button", { name: "Start printing" }).click();
+      await o.getByRole("button", { name: "Confirm change" }).click();
       await row.getByRole("button", { name: "Mark ready" }).click();
+      await o.getByRole("button", { name: "Confirm change" }).click();
       await s.bringToFront();
       await s.locator(".code").waitFor({ timeout: 20000 });
       const code = await s.locator(".code").textContent();

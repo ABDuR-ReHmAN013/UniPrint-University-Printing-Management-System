@@ -1,9 +1,3 @@
-.portal-card.student {
-    --accent: var(--student-primary);
-    --tint: var(--student-light);
-    --border: var(--student-border);
-}
-
 .portal-card.operator {
     --accent: var(--operator-primary);
     --tint: var(--operator-light);
@@ -11,6 +5,10 @@
 }
 
 .portal-card {
+    --accent: var(--student-primary);
+    --tint: var(--student-light);
+    --border: var(--student-border);
+
     width: 100%;
     min-width: 0;
     padding: 28px;
@@ -145,7 +143,13 @@
 }
 
 @media (max-height: 650px) {
-    .portal-card {
+    .portal-card.operator {
+    --accent: var(--operator-primary);
+    --tint: var(--operator-light);
+    --border: var(--operator-border);
+}
+
+.portal-card {
         padding: 20px;
     }
 

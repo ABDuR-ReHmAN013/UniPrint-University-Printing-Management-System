@@ -8,7 +8,7 @@ export default function ProfileDropdown({ user, open }) {
     .toUpperCase();
   return (
     <details className="profile">
-      <summary>
+      <summary aria-label={"Account menu for " + user.full_name}>
         <b>{initials}</b>
         <span>{user.full_name}</span>
         <ChevronDown size={14} />

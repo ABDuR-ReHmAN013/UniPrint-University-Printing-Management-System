@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useId } from "react";
 import {
+  Plus,
   Eye,
   EyeOff,
   X,
@@ -9,6 +10,16 @@ import {
   CircleCheck,
   FileText,
 } from "lucide-react";
+import { Link } from "react-router-dom";
+
+export function NewOrderLink() {
+  return (
+    <Link className="btn primary new-order" to="/student/orders/new">
+      <Plus size={18} aria-hidden="true" /> New print order
+    </Link>
+  );
+}
+
 export const Button = ({ children, kind = "primary", ...props }) => (
   <button type="button" className={"btn " + kind} {...props}>
     {children}

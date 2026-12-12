@@ -1,0 +1,60 @@
+.workspace .review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(100%, 836px);
+  margin-inline: auto;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  container-type: inline-size;
+}
+.workspace .review > h2 { margin: 0; font-size: 21px; }
+.workspace .review > .docname { margin-top: 0; }
+.review > .docname {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--neutral);
+}
+.review .docicon { padding: 12px; background: var(--rail-bg); color: var(--nav-label); }
+.review .docname small { font-size: 13px; margin-top: 3px; }
+.review-columns { display: grid; gap: 20px; }
+.review .facts { margin: 8px 0 0; display: grid; gap: 8px; }
+.review .facts > div { padding: 0; border: 0; align-items: baseline; }
+.review .facts dd { min-width: 0; }
+.review-columns dt { flex-shrink: 0; }
+.review-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-total {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--selected);
+  color: var(--nav-label);
+  border-radius: 12px;
+}
+.review-total b { font-size: 22px; overflow-wrap: anywhere; }
+.review .actions { flex-wrap: wrap; }
+.review .actions .btn { min-height: 46px; padding-inline: 24px; }
+.review .actions .plain { border: 1px solid var(--line); }
+.review .actions .plain:hover { background: var(--rail-bg); }
+@media (min-width: 768px) {
+  .workspace .review { padding: 24px 28px; }
+}
+@container (min-width: 700px) {
+  .review-columns { grid-template-columns: 1.14fr 1fr; gap: 32px; }
+  .review-columns .facts { font-size: 13px; }
+}
+@container (max-width: 420px) {
+  .review .actions .btn { width: 100%; }
+  .review-columns .facts > div { flex-direction: column; gap: 0; }
+  .review-columns .facts dd { text-align: left; max-width: 100%; }
+  .review .facts { font-size: 13px; }
+}
+
+.workspace .modal:has(.receipt) { width: min(92vw, 836px); }
+.workspace .review.receipt { padding: 12px 0 20px; box-shadow: none; }

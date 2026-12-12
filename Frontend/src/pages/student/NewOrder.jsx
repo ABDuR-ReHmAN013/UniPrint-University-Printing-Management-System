@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { UploadCloud, Check, FileText, ArrowRight, Trash2 } from "lucide-react";
 import { orders } from "../../services/orderService";
@@ -7,12 +7,12 @@ import {
   Button,
   Field,
   Feedback,
-  DocName,
   Facts,
   Status,
 } from "../../components/common/UI";
-import { money } from "../../utils/format";
-import { printFacts } from "../../utils/printFacts";
+import { money, pdfMetadata } from "../../utils/format";
+import OrderSummary from "../../components/orders/OrderSummary";
+
 function Segment({ label, options, value, change }) {
   return (
     <fieldset className="field">
@@ -54,6 +54,10 @@ export default function NewOrder() {
     [busy, wait] = useState(""),
     [err, fail] = useState("");
   const lock = useRef(false);
+  const step = useRef(null);
+  useLayoutEffect(() => {
+    step.current?.focus();
+  }, [quote, placed]);
   function update(k, v) {
     set((p) => ({ ...p, [k]: v }));
   }
@@ -71,6 +75,7 @@ export default function NewOrder() {
     try {
       await fn();
     } catch (e) {
+      if (e.status === 409) pricing.reload();
       fail(e.message);
     } finally {
       lock.current = false;
@@ -87,7 +92,7 @@ export default function NewOrder() {
   }
   if (placed)
     return (
-      <section className="confirmation">
+      <section className="confirmation" ref={step} tabIndex={-1}>
         <header>
           <span>
             <Check />
@@ -120,17 +125,15 @@ export default function NewOrder() {
   if (!pricing.data) return <Feedback state={pricing} />;
   if (quote)
     return (
-      <section className="panel review">
-        <h2>Order summary</h2>
-        <DocName order={doc} sub="Review your printing preferences" />
-        <Facts values={printFacts({ ...p, ...doc, ...quote })} />
+      <section ref={step} tabIndex={-1} className="panel review" aria-busy={!!busy}>
+        <OrderSummary quote={quote} />
         {err && (
           <p className="error" role="alert">
             {err}
           </p>
         )}
         <div className="actions">
-          <Button kind="plain" disabled={!!busy} onClick={() => review(null)}>
+          <Button kind="plain" disabled={!!busy} onClick={() => { fail(""); review(null); }}>
             Edit order
           </Button>
           <Button
@@ -139,7 +142,7 @@ export default function NewOrder() {
               run("Confirming…", async () =>
                 success(
                   await orders.confirm({
-                    ...p,
+                    ...quote.preferences,
                     reviewed_amount: quote.total_amount,
                   }),
                 ),
@@ -170,12 +173,22 @@ export default function NewOrder() {
   );
   return (
     <form
-      className="stack"
+      className="stack order-form"
       onSubmit={(e) => {
         e.preventDefault();
         run("Calculating…", async () => {
           if (!doc) throw Error("Upload a PDF before reviewing your order.");
-          review(await orders.quote(p));
+          const result = await orders.quote(p);
+          const rate = pricing.data.rates.find((item) =>
+            item.printing_mode === p.printing_mode && item.paper_size === p.paper_size);
+          const binding = pricing.data.bindings.find((item) => item.binding === p.binding);
+          const unit = Math.round(Number(rate?.price_per_page) * 100);
+          const bindingTotal = Math.round(Number(binding?.amount) * 100) * p.copies;
+          if (unit * result.printed_pages + bindingTotal !== Math.round(Number(result.total_amount) * 100)) {
+            pricing.reload();
+            throw Error("Prices changed. Check your preferences and review again.");
+          }
+          review({ ...result, unit, bindingTotal, preferences: p });
         });
       }}
     >
@@ -204,13 +217,10 @@ export default function NewOrder() {
           </strong>
           <small>
             {doc
-              ? (doc.file_size / 1048576).toFixed(2) +
-                " MB · " +
-                doc.page_count +
-                " pages"
+              ? pdfMetadata(doc)
               : "PDF format · Maximum 20 MB"}
           </small>
-          <div className="row">
+          <div className="row wrap">
             <Button disabled={!!busy} onClick={() => input.current.click()}>
               {doc ? "Replace file" : "Browse files"}
             </Button>
@@ -239,7 +249,7 @@ export default function NewOrder() {
       </section>
       <section className="panel">
         <h2>Printing preferences</h2>
-        <div className="prefgrid">
+        <fieldset className="prefgrid" disabled={!!busy}>
           <Field
             label="Number of copies"
             type="number"
@@ -287,9 +297,10 @@ export default function NewOrder() {
             "binding",
             pricing.data.bindings.map((b) => b.binding),
           )}
-        </div>
+        </fieldset>
         <Field label="Special instructions (optional)">
           <textarea
+            disabled={!!busy}
             rows="2"
             maxLength="1000"
             value={p.special_instructions}

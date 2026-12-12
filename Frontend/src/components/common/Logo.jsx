@@ -8,7 +8,7 @@ export default function Logo() {
         <Printer size={23} strokeWidth={1.9} />
       </span>
       <span className="logo-text">Uni<span>Print</span></span>
-      <span className="logo-tagline">no more queues</span>
+      <span className="logo-tagline">no queue, no chaos</span>
     </span>
   );
 }

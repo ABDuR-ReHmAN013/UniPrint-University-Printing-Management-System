@@ -1,11 +1,12 @@
+import Support from "../../components/common/Support";
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, CircleHelp } from "lucide-react";
+import { ArrowLeft, CircleHelp, BookOpen, Pencil, GraduationCap, Printer, UsersRound, ArrowRight, CircleCheck } from "lucide-react";
 import Logo from "../../components/common/Logo";
 import { Button, Field, Modal, Password } from "../../components/common/UI";
 import { authService } from "../../services/authService";
 import { useAuth } from "../../context/session";
-import printImage from "../../assets/images/campus-print.webp";
+
 export default function Auth({ role, mode = "login" }) {
   const signup = mode === "register";
   return (
@@ -18,8 +19,24 @@ export default function Auth({ role, mode = "login" }) {
       </header>
       <div className="authgrid">
         <figure className="art">
-          <img src={printImage} alt="Campus printer producing a diagram beside bound student reports" />
-          <figcaption>{role === "student" ? "Student portal" : "Operator portal"}</figcaption>
+          <figcaption>
+            <span>{role === "student" ? "Student portal" : "Operator portal"}</span>
+            <strong>{role === "student" ? "Skip the print queue." : "Keep the queue moving."}</strong>
+            <p>{role === "student"
+              ? "Upload your PDF from class. Pick it up when it is ready."
+              : "See incoming orders, manage printing and let students know when to collect."}</p>
+          </figcaption>
+          <div className="campus-art" aria-hidden="true">
+            {role === "student" ? <GraduationCap /> : <UsersRound />}
+            <ArrowRight />
+            <div className="print-station">
+              <Printer />
+              <BookOpen />
+              <Pencil />
+            </div>
+            <ArrowRight />
+            <CircleCheck />
+          </div>
         </figure>
         <div className="authcolumn">
           <AuthForm key={role + mode} role={role} mode={mode} />
@@ -211,14 +228,7 @@ function AuthForm({ role, mode }) {
       </button>
       {help && (
         <Modal title="Help & support" close={() => setHelp(false)}>
-          <p>
-            Students can register using their university email and enrollment
-            number. Print operators can get a staff invitation code from their print centre.
-          </p>
-          <p>
-            For account or collection assistance, visit your campus print
-            centre.
-          </p>
+          <Support />
         </Modal>
       )}
     </>

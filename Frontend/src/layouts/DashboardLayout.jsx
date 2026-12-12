@@ -1,17 +1,18 @@
-import Sidebar from "../components/navigation/Sidebar";
-import Header from "../components/navigation/Header";
+import Support from "../components/common/Support";
+import Sidebar, { BottomNav } from "../components/navigation/Sidebar";
+import Header, { PageHeading } from "../components/navigation/Header";
 import Toast from "../components/common/Toast";
 import { useTheme } from "../context/theme";
 import { useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   FilePlus2,
+  Plus,
   ScanLine,
   History,
   ListOrdered,
   PackageCheck,
-  Plus,
 } from "lucide-react";
 import { useAuth } from "../context/session";
 import { authService } from "../services/authService";
@@ -26,67 +27,58 @@ import {
   Empty,
 } from "../components/common/UI";
 const student = [
-  [
-    "dashboard",
-    "Dashboard",
-    "Here is an overview of your printing activity.",
-    LayoutDashboard,
-  ],
-  [
-    "orders/new",
-    "New print order",
-    "Upload your document and choose your printing preferences.",
-    FilePlus2,
-  ],
-  [
-    "orders/track",
-    "Track orders",
-    "Check the current status of your active orders.",
-    ScanLine,
-  ],
-  [
-    "orders/history",
-    "Order history",
-    "View and manage your previous printing orders.",
-    History,
-  ],
+  {
+    path: "dashboard", title: "Dashboard",
+    description: "Here is an overview of your printing activity.",
+    icon: LayoutDashboard, mobileLabel: "Home",
+  },
+  {
+    path: "orders/new", title: "New print order",
+    description: "Upload your document and choose your printing preferences.",
+    icon: FilePlus2, mobileLabel: "Print", mobileIcon: Plus,
+  },
+  {
+    path: "orders/track", title: "Track orders",
+    description: "Check the current status of your active orders.",
+    icon: ScanLine, mobileLabel: "Track",
+  },
+  {
+    path: "orders/history", title: "Order history",
+    description: "View and manage your previous printing orders.",
+    icon: History, mobileLabel: "History",
+  },
 ];
 const operator = [
-  [
-    "dashboard",
-    "Dashboard",
-    "Here is your printing activity for today.",
-    LayoutDashboard,
-  ],
-  [
-    "queue",
-    "Print queue",
-    "Manage incoming print requests and printing progress.",
-    ListOrdered,
-  ],
-  [
-    "pickup",
-    "Ready for pickup",
-    "Verify payments and complete document handovers.",
-    PackageCheck,
-  ],
-  [
-    "orders/history",
-    "Order history",
-    "View and manage printing requests and payment records.",
-    History,
-  ],
+  {
+    path: "dashboard", title: "Dashboard",
+    description: "Here is an overview of your printing operations.",
+    icon: LayoutDashboard, mobileLabel: "Home",
+  },
+  {
+    path: "queue", title: "Print queue",
+    description: "Manage incoming print requests and printing progress.",
+    icon: ListOrdered, mobileLabel: "Queue",
+  },
+  {
+    path: "pickup", title: "Ready for pickup",
+    description: "Verify payments and complete document handovers.",
+    icon: PackageCheck, mobileLabel: "Pickup",
+  },
+  {
+    path: "orders/history", title: "Order history",
+    description: "View and manage printing requests and payment records.",
+    icon: History, mobileLabel: "History",
+  },
 ];
-function Notifications() {
-  const state = useResource("/notifications");
+function Notifications({ state }) {
   const [error, set] = useState("");
   return (
     <>
       <Feedback state={state} />
-      {state.data?.length === 0 && <Empty>No order updates yet.</Empty>}
+      {state.data?.length === 0 && <Empty>No notifications yet.</Empty>}
       {state.data?.map((n) => (
         <div className="listrow" key={n.id}>
-          {n.message}
+          <span className="notice-message">{n.message}</span>
           {!n.read_at && (
             <Button
               kind="plain"
@@ -115,12 +107,14 @@ export default function DashboardLayout() {
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [toast, notify] = useState("");
+  const notices = useResource("/notifications", true);
   const { dark } = useTheme();
   const nav = user.role === "student" ? student : operator,
     base = "/" + user.role + "/",
-    page = nav.find(([p]) => pathname === base + p) || nav[0];
+    page = nav.find(({ path }) => pathname === base + path) || nav[0];
 
   function open(name) {
+    if (name === "Notifications") notices.reload();
     set(name);
     fail("");
     notify("");
@@ -149,21 +143,23 @@ export default function DashboardLayout() {
       wait(false);
     }
   }
+  const dashboard = page.path === "dashboard";
+  const header = (
+    <Header
+      unread={notices.data?.some((item) => !item.read_at)}
+      user={user} open={open}
+    />
+  );
   return (
-    <div className={"workspace theme " + user.role + (dark ? " dark" : "")}>
+    <div className={["workspace theme", user.role, dark && "dark", dashboard && "overview"].filter(Boolean).join(" ")}>
+      {header}
       <Sidebar base={base} nav={nav} open={open} />
       <main className="content">
-        <Header user={user} page={page} open={open} />
-        {user.role === "student" && page[0] === "dashboard" && (
-          <div className="topaction">
-            <Link className="btn primary" to="/student/orders/new">
-              <Plus size={16} /> New print order
-            </Link>
-          </div>
-        )}
+        <PageHeading user={user} page={page} />
         {toast && <Toast message={toast} dismiss={() => notify("")} />}
         <Outlet context={{ notify }} />
       </main>
+      <BottomNav nav={nav} base={base} open={open} />
       {modal && (
         <Modal
           title={modal}
@@ -172,14 +168,9 @@ export default function DashboardLayout() {
           }}
         >
           {modal === "Notifications" ? (
-            <Notifications />
+            <Notifications state={notices} />
           ) : modal === "Help & support" ? (
-            <p>
-              For help with a print request, visit the pickup location listed in
-              your order details and provide your order ID. Students can find
-              their collection code under Track orders when printing is
-              complete.
-            </p>
+            <Support user={user} />
           ) : (
             <form onSubmit={submit} className="formstack">
               {modal === "Profile settings" ? (

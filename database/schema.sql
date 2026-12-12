@@ -34,3 +34,15 @@ CREATE INDEX notification_user ON notifications(user_id,created_at DESC);
 CREATE INDEX payment_date ON payments(paid_at);
 CREATE INDEX document_age ON documents(created_at);
 CREATE INDEX orders_document ON orders(document_id);
+CREATE TABLE support_queries (
+  id bigserial PRIMARY KEY,
+  email varchar(254) NOT NULL,
+  subject varchar(120) NOT NULL,
+  message varchar(2000) NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  resolved_at timestamptz
+);
+CREATE INDEX support_open ON support_queries(id) WHERE resolved_at IS NULL;
+ALTER TABLE support_queries ADD COLUMN requester_id uuid REFERENCES users(id);
+ALTER TABLE support_queries ADD COLUMN reply varchar(2000);
+CREATE INDEX support_by_requester ON support_queries(requester_id, id DESC);

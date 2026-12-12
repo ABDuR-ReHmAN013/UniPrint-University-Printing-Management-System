@@ -137,6 +137,32 @@ test(
         { email: env.OPERATOR_EMAIL, password: env.OPERATOR_PASSWORD },
         "operator",
       );
+    const query = { email: a.email, subject: "Pickup", message: "Where is the counter?" };
+    await post("/support", { ...query, message: "  " }, null, 422);
+    const ticket = await post("/support", query, null, 201);
+    await request("GET", "/support", null, null, 401);
+    await request("GET", "/support", null, s, 403);
+    const [received] = await get("/support", op);
+    assert.equal(received.id, ticket.id);
+    assert.equal(received.message, query.message);
+    const resolvePath = "/support/" + ticket.id + "/resolve";
+    await patch(resolvePath, {}, s, 403);
+    await patch(resolvePath, {}, op, 200);
+    assert.deepEqual(await get("/support", op), []);
+    const linked = await post("/support/mine", { ...query, email: b.email }, s, 201);
+    assert.ok((await get("/notifications", op)).some(n => n.message.includes("#" + linked.id)));
+    const replyPath = "/support/" + linked.id + "/reply";
+    const reply = "Collect at the main counter.";
+    await patch(replyPath, { reply }, other, 403);
+    await patch(replyPath, { reply }, op, 200);
+    await patch(replyPath, { reply }, op, 409);
+    assert.equal((await get("/support/mine", s))[0].reply, reply);
+    assert.deepEqual(await get("/support/mine", other), []);
+    const [notice] = await get("/notifications", s);
+    assert.ok(notice.message.includes("#" + linked.id));
+    assert.equal(notice.read_at, null);
+    await patch("/notifications/" + notice.id + "/read", {}, s, 200);
+    assert.ok((await get("/notifications", s))[0].read_at);
     assert.equal((await get("/auth/me", s)).id, student.id);
     assert.equal((await get("/student/dashboard", s)).stats["Total orders"], 0);
     await request("GET", "/operator/queue", null, s, 403);

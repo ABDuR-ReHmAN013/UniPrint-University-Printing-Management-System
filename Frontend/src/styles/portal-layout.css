@@ -1,0 +1,259 @@
+.theme.workspace {
+  --rail-width: 142px;
+  --header-height: 80px;
+  --gutter: clamp(28px, 2.3vw, 32px);
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: var(--page);
+}
+.workspace .pagehead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--header-height);
+  padding: 8px var(--gutter) 8px 22px;
+  margin: 0;
+  gap: 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--neutral);
+}
+.workspace-brand, .workspace-brand > a { display: flex; align-items: center; }
+.workspace-brand > a:hover { text-decoration: none; }
+.workspace-brand .logo-icon { width: 48px; height: 48px; }
+.workspace-brand .logo-icon svg { width: 28px; height: 28px; }
+.workspace-brand .logo-text { font-size: 31px; }
+.workspace-brand .logo-tagline { font-size: 11px; }
+.workspace .page-intro { margin-bottom: 22px; min-width: 0; overflow-wrap: anywhere; }
+.workspace .page-intro h1 { font-size: 26px; font-weight: 600; }
+.workspace .page-intro p { font-size: 14px; margin-top: 4px; }
+.workspace .pagehead .tools { gap: 4px; }
+.workspace .tool-label, .workspace .menu-toggle { display: none; }
+.workspace .tools > .icon, .workspace .icon { width: 44px; min-height: 44px; }
+.workspace .profile summary { min-height: 44px; padding-left: 8px; }
+.workspace .profile summary span { max-width: 15ch; overflow-wrap: anywhere; }
+.workspace .profile summary b { background: var(--selected); }
+.workspace .content {
+  padding: 24px var(--gutter) max(28px, env(safe-area-inset-bottom));
+  max-width: 1680px;
+}
+.workspace .rail {
+  top: var(--header-height);
+  height: calc(100dvh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+  gap: 14px;
+  background: var(--rail-bg);
+  border-color: var(--neutral);
+}
+.workspace.dark .rail { --nav-label: var(--dark-link); }
+/* Auto margins center the group, collapsing to zero on short screens. */
+.workspace .rail nav { margin-top: auto; flex: none; gap: inherit; }
+.workspace .rail .railhelp { margin-bottom: auto; flex: none; align-self: stretch; }
+.workspace .rail nav a, .workspace .rail .railhelp {
+  font-weight: 400;
+  font-size: 12px;
+  padding: 10px 4px;
+  white-space: normal;
+  border-radius: 10px;
+  gap: 5px;
+}
+.workspace .rail .rail-icon { width: 16px; height: 16px; }
+.workspace .rail nav a.active { font-weight: 600; }
+.workspace .rail :is(nav a, .railhelp):is(.active, :hover),
+.workspace .drawer-body > button:hover {
+  background: var(--selected);
+  color: var(--nav-label);
+  text-decoration: none;
+}
+.workspace .btn { font-weight: 500; min-height: 44px; }
+.workspace .primary:hover { background: var(--accent-hover); filter: none; }
+.workspace :is(.btn, .icon):active { transform: scale(.98); }
+.workspace .docname > div, .workspace .prefgrid > *, .workspace .filters > * { min-width: 0; }
+.workspace .docname, .workspace .textlink, .workspace .listrow, .workspace .dropzone {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.workspace .textlink { text-align: left; }
+.workspace .dropzone { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; gap: 6px; }
+.workspace .dropzone .row { justify-content: center; }
+.workspace .field { font-size: 14px; font-weight: 500; }
+.workspace .order-form small { font-size: 13px; }
+.workspace .prefgrid { min-width: 0; border: none; align-items: start; }
+.workspace .prefgrid > div > fieldset + .field { margin-top: 12px; }
+.workspace .prefgrid :is(input, select, .segments button) {
+  min-height: 44px;
+  padding-block: 8px;
+  line-height: 1.4;
+}
+.workspace .prefgrid .segments button { font-size: 13px; }
+.workspace .field :is(input, select, textarea) { scroll-margin-block: 72px; }
+.workspace.dark :is(.docicon, .dropzone > svg) { color: var(--nav-label); }
+.workspace .modal { max-height: 88dvh; overflow-wrap: anywhere; }
+.workspace .confirmation { background: var(--bg); }
+.workspace :is(.confirmation, .review):focus { outline: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme.workspace, .workspace :is(.rail, .panel, .pagehead, article, .btn, .icon, tr, th,
+    .docicon, .prices b, .rail nav a, .railhelp, .drawer-body > button) {
+    transition: background-color 180ms, color 180ms, border-color 180ms, transform 160ms;
+  }
+  .workspace .content > :is(.stack, .review, .confirmation, .panel) { animation: portal-in 200ms ease-out; }
+  .portal-drawer {
+    transition: transform 250ms ease-in-out, display 250ms allow-discrete, overlay 250ms allow-discrete;
+  }
+  .portal-drawer::backdrop {
+    transition: background-color 250ms ease-in-out, display 250ms allow-discrete, overlay 250ms allow-discrete;
+  }
+}
+@keyframes portal-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (max-width: 1199px) {
+  .theme.workspace { --rail-width: 136px; --gutter: 20px; }
+  .workspace .profile summary span { display: none; }
+  .workspace .prefgrid, .workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.bottom-nav { display: none; }
+@media (min-width: 768px) {
+  html:has(.theme.workspace) { scroll-padding-top: 88px; }
+}
+@media (max-width: 767px) {
+  html:has(.theme.workspace) { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .workspace .bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--bg);
+    border-top: 1px solid var(--neutral);
+    box-shadow: 0 -3px 14px #0f172a0a;
+  }
+  .workspace:has(:is(input, textarea):focus) .bottom-nav.keyboard-open { display: none; }
+  .workspace .bottom-nav > :is(a, button) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 68px;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .workspace .bottom-nav > a.active { color: var(--nav-label); font-weight: 600; }
+  .bottom-nav .print-disc {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .workspace .bottom-nav > a:has(.print-disc) {
+    align-self: end;
+    position: relative;
+    bottom: 13px;
+    gap: 1px;
+  }
+  .bottom-nav .active .print-disc { background: var(--accent-hover); outline: 3px solid var(--selected); }
+  .bottom-nav a:active .print-disc { transform: scale(.95); }
+  @media (prefers-reduced-motion: no-preference) {
+    .bottom-nav > *, .print-disc { transition: color 200ms, background-color 200ms, transform 180ms; }
+  }
+  .theme.workspace { display: block; --gutter: 16px; }
+  .workspace .rail { display: none; }
+  .workspace .pagehead {
+    position: static;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    min-height: 68px;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+  .workspace-brand .uniprint-logo { column-gap: 7px; }
+  .workspace-brand .logo-icon { width: 36px; height: 36px; }
+  .workspace-brand .logo-icon svg { width: 22px; height: 22px; }
+  .workspace-brand .logo-text { font-size: 24px; }
+  .workspace-brand .logo-tagline { font-size: 9px; }
+  .workspace .pagehead .tools { width: auto; margin: 0; gap: 0; }
+  .workspace .profile summary { padding: 0; justify-content: center; min-width: 44px; }
+  .workspace .profile summary svg, .workspace .pagehead .tools .appearance-toggle { display: none; }
+  .workspace .menu-toggle { display: grid; margin-right: 4px; }
+  .workspace .page-intro { margin-bottom: 18px; }
+  .workspace .page-intro h1 { font-size: 22px; }
+  .workspace .page-intro p { font-size: 13px; }
+  .workspace .content { padding-top: 16px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .workspace .panel { padding: 16px; }
+  .workspace .field :is(input, select, textarea) { font-size: 16px; min-height: 46px; }
+  .workspace :is(button, summary, .btn, .panel a) { min-height: 44px; }
+  .workspace .profile button, .workspace .segments button, .workspace .tabs button,
+  .workspace td .btn, .workspace .password button { min-height: 44px; }
+  .workspace .prefgrid, .workspace .filters { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .workspace .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  .workspace .stats article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .workspace .order-form .actions .btn { width: 100%; }
+  .workspace .dropzone { padding: 16px 12px; }
+  .workspace .tracking .row.spread, .workspace .listrow { flex-wrap: wrap; }
+  .workspace .modal { padding: 16px; }
+  .workspace .modal .facts > div, .workspace .confirmation .facts > div { flex-direction: column; gap: 2px; }
+  .workspace .modal .facts dd, .workspace .confirmation dd { text-align: left; }
+}
+html:has(.portal-drawer[open], .workspace .modal[open]) { overflow-y: hidden; }
+.portal-drawer {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  border: 0;
+  width: min(280px, 85vw);
+  transform: translateX(-100%);
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.portal-drawer[open] { transform: translateX(0); }
+.portal-drawer::backdrop { background: transparent; }
+.portal-drawer[open]::backdrop { background: #0f172a66; }
+@starting-style {
+  .portal-drawer[open] { transform: translateX(-100%); }
+  .portal-drawer[open]::backdrop { background: transparent; }
+}
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  min-height: 100%;
+  gap: 12px;
+}
+.workspace .drawer-body > button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  min-height: 48px;
+  background: transparent;
+  color: var(--nav-label);
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 10px;
+}
+.drawer-body .appearance { margin-top: auto; }

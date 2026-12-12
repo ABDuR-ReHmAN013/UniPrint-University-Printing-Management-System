@@ -1,3 +1,4 @@
+import MagicCursor from "./components/common/MagicCursor";
 import { Route, Routes, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import PortalSelection from "./pages/PortalSelection";
@@ -14,10 +15,13 @@ import Queue from "./pages/operator/Queue";
 import Pickup from "./pages/operator/Pickup";
 import PrinterLoader from "./components/loaders/PrinterLoader";
 import "./styles/application.css";
+import "./styles/portal-layout.css";
+import "./styles/portal-dashboard.css";
 export default function App() {
   return (
     <AuthContext>
       <ThemeProvider>
+        <MagicCursor />
         <PrinterLoader>
           <Routes>
             <Route path="/" element={<PortalSelection />} />
@@ -47,7 +51,7 @@ export default function App() {
                         <Suspense
                           fallback={
                             <p className="quiet" role="status">
-                              Loading dashboard?
+                              Loading dashboard...
                             </p>
                           }
                         >

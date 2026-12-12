@@ -23,9 +23,7 @@ export default function PrinterLoader({ children }) {
       {active && (
         <div
           role="status"
-          className={
-            "printer-loader " + (pathname.startsWith("/operator") ? "mint" : "")
-          }
+          className={pathname.startsWith("/operator/") ? "printer-loader operator" : "printer-loader"}
         >
           <svg viewBox="0 0 128 112" width="112" aria-hidden="true">
             <defs>

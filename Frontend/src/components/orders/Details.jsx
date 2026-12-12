@@ -1,3 +1,4 @@
+import OrderSummary from "./OrderSummary";
 import { useState } from "react";
 import { useResource } from "../../hooks/useResource";
 import { orders } from "../../services/orderService";
@@ -5,7 +6,7 @@ import { useAuth } from "../../context/session";
 import { Modal, Facts, Feedback, Status, Button } from "../common/UI";
 import { date } from "../../utils/format";
 import { printFacts } from "../../utils/printFacts";
-export default function Details({ id, close, refresh }) {
+export default function Details({ id, close, refresh, actions }) {
   const { user } = useAuth(),
     state = useResource("/orders/" + id),
     o = state.data,
@@ -35,15 +36,23 @@ export default function Details({ id, close, refresh }) {
       {o && (
         <>
           <Status value={o.status} />
-          <Facts
-            values={{
-              ...printFacts(o),
-              Payment: o.paid_at ? "Received " + date(o.paid_at) : "Unpaid",
-              ...(o.rejection_reason
-                ? { "Rejection reason": o.rejection_reason }
-                : {}),
-            }}
-          />
+          {user.role === "operator" ? (
+            <div className="review receipt">
+              <OrderSummary order={o} />
+              {o.rejection_reason && <p>Rejection reason: {o.rejection_reason}</p>}
+              {actions?.(o)}
+            </div>
+          ) : (
+            <Facts
+              values={{
+                ...printFacts(o),
+                Payment: o.paid_at ? "Received " + date(o.paid_at) : "Unpaid",
+                ...(o.rejection_reason
+                  ? { "Rejection reason": o.rejection_reason }
+                  : {}),
+              }}
+            />
+          )}
           <h3>Status history</h3>
           {o.history.map((h, i) => (
             <p className="listrow" key={i}>

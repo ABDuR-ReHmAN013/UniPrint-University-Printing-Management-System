@@ -1,19 +1,39 @@
 :root {
     /* Student portal colors */
-    --student-primary: #173f80;
+    --student-primary: #193F7A;
     --student-light: #e8effa;
     --student-border: #afc4e4;
+
+    --student-hover: #123365;
+    --student-sidebar: #F0F5FC;
+    --total: #2563EB;
+    --total-tint: #DBEAFE;
+    --progress: #D97706;
+    --progress-tint: #FEF3C7;
+    --ready: #16A34A;
+    --ready-tint: #DCFCE7;
+    --completed: #7C3AED;
+    --completed-tint: #EDE9FE;
+    --dark-page: #0F172A;
+    --dark-sidebar: #111827;
+    --dark-card: #1E293B;
+    --dark-border: #334155;
+    --dark-text: #F8FAFC;
+    --dark-secondary: #CBD5E1;
+    --dark-link: #B4D2FF;
+    --card-shadow: 0 2px 5px #0f172a05, 0 1px 2px #0f172a04;
 
     /* Operator portal colors */
     --operator-primary: #136436;
     --operator-light: #e4f5e8;
     --operator-border: #a5d4b2;
+    --operator-hover: #0e502b;
 
     /* Global colors */
-    --background-color: #f8fafb;
+    --background-color: #F8FAFC;
     --white: #ffffff;
-    --text-primary: #142630;
-    --text-secondary: #647480;
+    --text-primary: #0F172A;
+    --text-secondary: #64748B;
     --border-color: #e2e8f0;
 
     /* Typography */

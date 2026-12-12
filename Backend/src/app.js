@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import auth from "./routes/auth.js";
+import support from "./routes/support.js";
 import portal from "./routes/portal.js";
 import { origin } from "./config/settings.js";
 import { csrf } from "./middleware/auth.js";
@@ -26,6 +27,7 @@ app.get("/api/health", async (req, res) => {
   res.json({ status: "ok" });
 });
 app.use("/api/auth", auth);
+app.use("/api/support", support);
 app.use("/api", portal);
 app.use((req, res) => res.status(404).json({ error: "Endpoint unavailable." }));
 app.use(errorHandler);

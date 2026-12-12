@@ -18,7 +18,7 @@ export const pickups = () =>
 export const allOrders = () => listOrders("true");
 export const notices = (id) =>
   rows(
-    "SELECT id,message,created_at,read_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50",
+    "SELECT id,message,created_at,read_at FROM notifications WHERE user_id=$1 ORDER BY (read_at IS NULL) DESC, id DESC LIMIT 50",
     [id],
   );
 export const readNotice = (id, owner) =>
