@@ -29,7 +29,7 @@
 }
 .portal-selection {
     position: relative;
-    padding-top: 88px;
+    padding-top: 106px;
 }
 
 .portal-brand {
@@ -47,7 +47,7 @@
 
 @media (max-height: 650px) and (min-width: 769px) {
     .portal-selection {
-        padding-top: 72px;
+        padding-top: 90px;
     }
 
     .portal-brand {

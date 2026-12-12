@@ -1,28 +1,33 @@
 .uniprint-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: fit-content;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 3px 10px;
+  color: var(--nav-label, var(--accent, var(--student-primary)));
 }
-
 .logo-icon {
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: var(--accent, var(--student-primary));
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--accent, var(--student-primary));
+  color: white;
 }
-
 .logo-text {
-    font-family: 'Poppins', sans-serif;
-    font-size: 25px;
-    font-weight: 600;
-    letter-spacing: -1px;
-
-    color: #142630;
+  color: var(--ink, #142630);
+  font: 600 25px/1.15 'Poppins', sans-serif;
+  letter-spacing: -1px;
 }
-
-.logo-text span {
-    color: var(--accent, var(--student-primary));
+.logo-text span { color: var(--nav-label, var(--accent, var(--student-primary))); }
+.logo-tagline {
+  grid-column: 1 / -1;
+  font: 500 12px/1.4 'Poppins', sans-serif;
+}
+@media (min-width: 761px) {
+  .rail .uniprint-logo { column-gap: 7px; row-gap: 5px; }
+  .rail .logo-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .rail .logo-icon svg { width: 22px; height: 22px; }
+  .rail .logo-text { font-size: 21px; }
+  .rail .logo-tagline { font-size: 11px; text-align: center; }
 }
