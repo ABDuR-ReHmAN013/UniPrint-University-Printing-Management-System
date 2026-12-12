@@ -413,14 +413,21 @@ fieldset.field {
 .theme.dark .rail :is(.active, .brandmark) { color: #acd1ff; }
 .theme.dark.operator .rail :is(.active, .brandmark) { color: #99e7ac; }
 .theme .rail a:hover { text-decoration: none; }
-.rail :is(svg, span) {
-  transition: filter 160ms ease, text-shadow 160ms ease;
+.rail {
+  --nav-label: var(--accent);
+  --nav-edge: color-mix(in srgb, var(--nav-label) 64%, black);
 }
-.rail :is(a, button):is(:hover, :focus-visible) svg {
-  filter: drop-shadow(0 0 4px currentColor);
+.dark .rail { --nav-label: #acd1ff; }
+.dark.operator .rail { --nav-label: #99e7ac; }
+.rail nav a, .rail .railhelp {
+  transition: box-shadow 160ms ease, background-color 160ms ease;
 }
-.rail :is(a, button):is(:hover, :focus-visible) span {
-  text-shadow: 0 0 9px color-mix(in srgb, currentColor 45%, transparent);
+.theme .rail nav a:is(.active, :hover, :focus-visible),
+.theme .rail .railhelp:is(:hover, :focus-visible) {
+  color: var(--nav-label);
+  background-color: color-mix(in srgb, var(--bg) 32%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--nav-edge),
+    0 0 8px color-mix(in srgb, var(--nav-edge) 40%, transparent);
 }
 .pagehead .tools > .icon { width: auto; display: inline-flex; gap: 5px; padding-inline: 8px; }
 .content {
