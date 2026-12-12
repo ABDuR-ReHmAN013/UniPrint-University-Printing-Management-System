@@ -1,0 +1,30 @@
+import { Router } from "express";
+import { authenticated, role } from "../middleware/auth.js";
+import { pdfUpload, uploadLimit } from "../middleware/upload.js";
+import * as order from "../controllers/orders.js";
+import * as portal from "../controllers/portal.js";
+const router = Router(),
+  student = role("student"),
+  operator = role("operator");
+router.use(authenticated);
+router.get("/pricing", portal.prices);
+router.patch("/users/profile", portal.editProfile);
+router.get("/notifications", portal.notifications);
+router.patch("/notifications/:id/read", portal.read);
+router.get("/student/dashboard", student, portal.studentDashboard);
+router.get("/operator/dashboard", operator, portal.operatorDashboard);
+router.post("/documents", student, uploadLimit, pdfUpload, order.upload);
+router.get("/documents/:id/download", order.download);
+router.post("/orders/quote", student, order.quote);
+router.post("/orders", student, order.create);
+router.get("/orders", student, portal.orders);
+router.get("/orders/active", student, portal.active);
+router.get("/orders/:id", order.details);
+router.patch("/orders/:id/cancel", student, order.cancel);
+router.patch("/orders/:id/status", operator, order.update);
+router.post("/orders/:id/verify-pickup", operator, order.pickup(false));
+router.post("/orders/:id/collect", operator, order.pickup(true));
+router.get("/operator/queue", operator, portal.queue);
+router.get("/operator/pickups", operator, portal.pickups);
+router.get("/operator/history", operator, portal.history);
+export default router;

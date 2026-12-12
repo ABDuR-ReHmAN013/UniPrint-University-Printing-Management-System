@@ -1,0 +1,31 @@
+:root {
+    /* Student portal colors */
+    --student-primary: #173f80;
+    --student-light: #e8effa;
+    --student-border: #afc4e4;
+
+    /* Operator portal colors */
+    --operator-primary: #136436;
+    --operator-light: #e4f5e8;
+    --operator-border: #a5d4b2;
+
+    /* Global colors */
+    --background-color: #f8fafb;
+    --white: #ffffff;
+    --text-primary: #142630;
+    --text-secondary: #647480;
+    --border-color: #e2e8f0;
+
+    /* Typography */
+    --font-family: 'Poppins', sans-serif;
+    --font-regular: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+
+    /* Border radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+}

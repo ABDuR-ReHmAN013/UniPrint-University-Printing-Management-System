@@ -1,0 +1,28 @@
+.uniprint-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+}
+
+.logo-icon {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--accent, var(--student-primary));
+}
+
+.logo-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -1px;
+
+    color: #142630;
+}
+
+.logo-text span {
+    color: var(--accent, var(--student-primary));
+}
