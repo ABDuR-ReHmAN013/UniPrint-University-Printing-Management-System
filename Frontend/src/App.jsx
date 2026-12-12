@@ -17,6 +17,7 @@ import PrinterLoader from "./components/loaders/PrinterLoader";
 import "./styles/application.css";
 import "./styles/portal-layout.css";
 import "./styles/portal-dashboard.css";
+import "./styles/interactions.css";
 export default function App() {
   return (
     <AuthContext>

@@ -102,7 +102,6 @@
 .overview .prices b { font-size: 19px; }
 .overview .prices strong { font-weight: 500; }
 .overview .prices small { font-size: 13px; }
-.overview.dark .profile summary b { background: var(--selected); }
 .theme.workspace :focus-visible { outline-color: var(--nav-label); }
 
 @media (max-width: 1199px) {

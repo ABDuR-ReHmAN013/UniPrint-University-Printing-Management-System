@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useId } from "react";
+import Surface from "./Surface";
+import { useState, useId } from "react";
 import {
   Plus,
   Eye,
@@ -33,13 +34,14 @@ export function Field({ label, children, ...props }) {
     </label>
   );
 }
-export function Password({ label = "Password", ...props }) {
+export function Password({ label = "Password", icon: Icon, ...props }) {
   const [visible, set] = useState(false),
     id = useId();
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <div className="password">
+        {Icon && <Icon size={17} aria-hidden="true" />}
         <input
           id={id}
           type={visible ? "text" : "password"}
@@ -57,36 +59,24 @@ export function Password({ label = "Password", ...props }) {
     </div>
   );
 }
-export function Modal({ title, close, children }) {
-  const ref = useRef(),
-    heading = useId();
-  useEffect(() => {
-    const el = ref.current,
-      prior = document.activeElement;
-    el.showModal();
-    return () => {
-      el.close();
-      prior?.focus();
-    };
-  }, []);
+export function Modal({ title, close, children, variant = "", icon: Icon, sheet = false }) {
+  const heading = useId();
   return (
-    <dialog
-      ref={ref}
-      className="modal"
-      aria-labelledby={heading}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-    >
-      <div className="row spread">
-        <h2 id={heading}>{title}</h2>
-        <button className="icon" onClick={close} aria-label="Close dialog">
-          <X size={19} />
-        </button>
-      </div>
-      {children}
-    </dialog>
+    <Surface className={["modal", variant, sheet && "sheet"].filter(Boolean).join(" ")}
+      close={close} sheet={sheet} aria-labelledby={heading}>
+      {(requestClose) => (
+        <>
+          <div className="row spread dialog-heading">
+            {Icon && <span className="dialog-symbol"><Icon size={22} /></span>}
+            <h2 id={heading}>{title}</h2>
+            <button type="button" className="icon" onClick={requestClose} aria-label="Close dialog">
+              <X size={19} />
+            </button>
+          </div>
+          {typeof children === "function" ? children(requestClose) : children}
+        </>
+      )}
+    </Surface>
   );
 }
 export const Status = ({ value }) => (

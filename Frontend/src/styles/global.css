@@ -41,3 +41,16 @@ textarea {
     pointer-events: none;
     z-index: 110;
 }
+
+@media (any-hover: hover) and (any-pointer: fine) {
+    /* The pen nib and the canvas particles share the pointer coordinates. */
+    html {
+        --pen: url("../assets/pen-cursor.svg") 3 29;
+        cursor: var(--pen), auto;
+    }
+    html :is(a, button, label, summary, select, input, textarea, dialog, [role="button"]),
+    .theme :is(button, summary, .check),
+    html input::file-selector-button {
+        cursor: var(--pen), pointer;
+    }
+}

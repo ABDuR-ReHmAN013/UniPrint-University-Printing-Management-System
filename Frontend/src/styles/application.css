@@ -464,48 +464,6 @@ fieldset.field {
 .tools {
   flex-shrink: 0;
 }
-.profile {
-  position: relative;
-}
-.profile summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-.profile summary b {
-  background: var(--side);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-}
-.profile > div {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 3;
-  background: var(--bg);
-  border: 1px solid var(--neutral);
-  border-radius: 12px;
-  box-shadow: 0 6px 20px #0001;
-  padding: 6px;
-  width: 175px;
-}
-.profile button {
-  background: transparent;
-  color: var(--ink);
-  border: 0;
-  border-radius: 8px;
-  text-align: left;
-  padding: 8px 12px;
-  width: 100%;
-}
-.profile button:hover {
-  background: var(--soft);
-}
 .stats {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);

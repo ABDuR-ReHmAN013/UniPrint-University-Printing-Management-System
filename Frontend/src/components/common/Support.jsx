@@ -60,9 +60,9 @@ function SupportInbox({ mine }) {
   );
 }
 
-export default function Support({ user }) {
+export default function Support({ user, initialTab }) {
   const operator = user?.role === "operator";
-  const [tab, setTab] = useState(operator ? "open" : "new");
+  const [tab, setTab] = useState(initialTab ?? (operator ? "open" : "new"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ticket, setTicket] = useState(null);

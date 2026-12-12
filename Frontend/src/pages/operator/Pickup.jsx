@@ -90,7 +90,7 @@ export default function Pickup() {
     [id, details] = useState(null),
     [search, find] = useState(""),
     [selected, set] = useState(null),
-    { notify } = useOutletContext(),
+    { notify, refreshNotifications } = useOutletContext(),
     o = state.data?.find((item) => item.id === selected);
   if (!state.data) return <Feedback state={state} />;
   const shown = state.data.filter((item) =>
@@ -115,6 +115,7 @@ export default function Pickup() {
       {o && <Verify key={o.id} o={o} close={() => set(null)} done={() => {
         set(null);
         state.reload();
+        refreshNotifications();
         notify("Payment recorded and handover confirmed.");
       }} />}
     </section>

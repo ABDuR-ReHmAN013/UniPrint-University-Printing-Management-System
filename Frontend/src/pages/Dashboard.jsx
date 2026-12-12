@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -30,6 +30,8 @@ export default function Dashboard() {
     [id, set] = useState(null),
     d = state.data,
     student = user.role === "student";
+  const { setReady } = useOutletContext();
+  useEffect(() => { if (d) setReady(true); }, [d, setReady]);
   if (!d) return <Feedback state={state} />;
   return (
     <div className="stack">

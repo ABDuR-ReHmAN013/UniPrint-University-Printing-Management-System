@@ -31,11 +31,8 @@
 .workspace .page-intro h1 { font-size: 26px; font-weight: 600; }
 .workspace .page-intro p { font-size: 14px; margin-top: 4px; }
 .workspace .pagehead .tools { gap: 4px; }
-.workspace .tool-label, .workspace .menu-toggle { display: none; }
+.workspace .tool-label { display: none; }
 .workspace .tools > .icon, .workspace .icon { width: 44px; min-height: 44px; }
-.workspace .profile summary { min-height: 44px; padding-left: 8px; }
-.workspace .profile summary span { max-width: 15ch; overflow-wrap: anywhere; }
-.workspace .profile summary b { background: var(--selected); }
 .workspace .content {
   padding: 24px var(--gutter) max(28px, env(safe-area-inset-bottom));
   max-width: 1680px;
@@ -64,8 +61,7 @@
 }
 .workspace .rail .rail-icon { width: 16px; height: 16px; }
 .workspace .rail nav a.active { font-weight: 600; }
-.workspace .rail :is(nav a, .railhelp):is(.active, :hover),
-.workspace .drawer-body > button:hover {
+.workspace .rail :is(nav a, .railhelp):is(.active, :hover) {
   background: var(--selected);
   color: var(--nav-label);
   text-decoration: none;
@@ -99,23 +95,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .theme.workspace, .workspace :is(.rail, .panel, .pagehead, article, .btn, .icon, tr, th,
-    .docicon, .prices b, .rail nav a, .railhelp, .drawer-body > button) {
+    .docicon, .prices b, .rail nav a, .railhelp) {
     transition: background-color 180ms, color 180ms, border-color 180ms, transform 160ms;
   }
   .workspace .content > :is(.stack, .review, .confirmation, .panel) { animation: portal-in 200ms ease-out; }
-  .portal-drawer {
-    transition: transform 250ms ease-in-out, display 250ms allow-discrete, overlay 250ms allow-discrete;
-  }
-  .portal-drawer::backdrop {
-    transition: background-color 250ms ease-in-out, display 250ms allow-discrete, overlay 250ms allow-discrete;
-  }
 }
 @keyframes portal-in {
   from { opacity: 0; transform: translateY(4px); }
 }
 @media (max-width: 1199px) {
   .theme.workspace { --rail-width: 136px; --gutter: 20px; }
-  .workspace .profile summary span { display: none; }
   .workspace .prefgrid, .workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .bottom-nav { display: none; }
@@ -181,7 +170,7 @@
     flex-wrap: nowrap;
     min-height: 68px;
     gap: 4px;
-    padding: 8px 12px;
+    padding: 8px 16px;
   }
   .workspace-brand .uniprint-logo { column-gap: 7px; }
   .workspace-brand .logo-icon { width: 36px; height: 36px; }
@@ -189,9 +178,7 @@
   .workspace-brand .logo-text { font-size: 24px; }
   .workspace-brand .logo-tagline { font-size: 9px; }
   .workspace .pagehead .tools { width: auto; margin: 0; gap: 0; }
-  .workspace .profile summary { padding: 0; justify-content: center; min-width: 44px; }
-  .workspace .profile summary svg, .workspace .pagehead .tools .appearance-toggle { display: none; }
-  .workspace .menu-toggle { display: grid; margin-right: 4px; }
+  .workspace .pagehead .tools .appearance-toggle { display: none; }
   .workspace .page-intro { margin-bottom: 18px; }
   .workspace .page-intro h1 { font-size: 22px; }
   .workspace .page-intro p { font-size: 13px; }
@@ -199,7 +186,7 @@
   .workspace .panel { padding: 16px; }
   .workspace .field :is(input, select, textarea) { font-size: 16px; min-height: 46px; }
   .workspace :is(button, summary, .btn, .panel a) { min-height: 44px; }
-  .workspace .profile button, .workspace .segments button, .workspace .tabs button,
+  .workspace .segments button, .workspace .tabs button,
   .workspace td .btn, .workspace .password button { min-height: 44px; }
   .workspace .prefgrid, .workspace .filters { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .workspace .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
@@ -211,49 +198,3 @@
   .workspace .modal .facts > div, .workspace .confirmation .facts > div { flex-direction: column; gap: 2px; }
   .workspace .modal .facts dd, .workspace .confirmation dd { text-align: left; }
 }
-html:has(.portal-drawer[open], .workspace .modal[open]) { overflow-y: hidden; }
-.portal-drawer {
-  position: fixed;
-  inset: 0 auto auto 0;
-  margin: 0;
-  border: 0;
-  width: min(280px, 85vw);
-  transform: translateX(-100%);
-  max-width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  max-height: none;
-  overscroll-behavior: contain;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-}
-.portal-drawer[open] { transform: translateX(0); }
-.portal-drawer::backdrop { background: transparent; }
-.portal-drawer[open]::backdrop { background: #0f172a66; }
-@starting-style {
-  .portal-drawer[open] { transform: translateX(-100%); }
-  .portal-drawer[open]::backdrop { background: transparent; }
-}
-.drawer-body {
-  display: flex;
-  flex-direction: column;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  min-height: 100%;
-  gap: 12px;
-}
-.workspace .drawer-body > button {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 14px;
-  min-height: 48px;
-  background: transparent;
-  color: var(--nav-label);
-  font-size: 14px;
-  font-weight: 500;
-  border: none;
-  border-radius: 10px;
-}
-.drawer-body .appearance { margin-top: auto; }

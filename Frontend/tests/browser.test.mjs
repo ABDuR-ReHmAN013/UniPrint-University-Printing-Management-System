@@ -164,6 +164,13 @@ test(
         process.env.OPERATOR_EMAIL,
         process.env.OPERATOR_PASSWORD,
       );
+      await o.getByText("New orders waiting", { exact: true }).waitFor();
+      await o.getByRole("button", { name: "Dismiss message" }).click();
+      await o.locator(".unread-dot").waitFor();
+      await o.getByRole("button", { name: "Notifications" }).click();
+      await o.getByRole("button", { name: "Mark all as read" }).click();
+      await o.locator(".unread-dot").waitFor({ state: "detached" });
+      await o.keyboard.press("Escape");
       await o.getByRole("link", { name: "Print queue", exact: true }).click();
       const row = o.getByRole("row").filter({ hasText: name });
       await row.getByRole("button", { name: "Accept", exact: true }).click();
@@ -196,8 +203,11 @@ test(
       await o.getByLabel("Student pickup code").fill(code);
       await o.getByRole("button", { name: "Verify pickup" }).click();
       await o.getByRole("checkbox").check();
+      const refreshed = o.waitForResponse((res) => res.url().includes("/notifications?center=1") && res.ok());
       await o.getByRole("button", { name: "Confirm handover" }).click();
       await o.getByText("Payment recorded and handover confirmed.").waitFor();
+      await refreshed;
+      await s.reload();
       for (const page of [s, o]) {
         await page.getByRole("link", { name: "Order history" }).click();
         await page.waitForURL("**/orders/history");
@@ -208,6 +218,20 @@ test(
           .filter({ hasText: name })
           .getByText("Collected", { exact: true })
           .waitFor();
+        await page.setViewportSize({ width: 320, height: 568 });
+        assert.equal(await page.locator(".menu-toggle, .portal-drawer").count(), 0);
+        const account = page.getByRole("button", { name: /Account menu for/ });
+        await account.click();
+        await page.getByRole("switch", { name: "Dark mode" }).click();
+        await page.getByRole("button", { name: "Log out" }).click();
+        await page.getByRole("heading", { name: "Log out of UniPrint?" }).waitFor();
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), "Cancel");
+        await page.keyboard.press("Escape");
+        await page.locator("dialog[open]").waitFor({ state: "detached" });
+        assert.ok(await account.evaluate((button) => button === document.activeElement));
+        await page.getByRole("button", { name: "Notifications" }).click();
+        await page.getByText("You're all caught up!", { exact: true }).waitFor();
+        assert.equal(await page.locator(".unread-dot").count(), 0);
       }
     } finally {
       await browser.close();

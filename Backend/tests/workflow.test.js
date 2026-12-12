@@ -228,6 +228,19 @@ test(
     );
     const uri = "/orders/" + o.id;
     assert.equal((await get("/orders/active", s))[0].status, "Pending");
+    const center = "/notifications?center=1";
+    const inbox = await get(center, op);
+    assert.equal(inbox.waiting, 1);
+    assert.ok(inbox.unread >= 1);
+    assert.equal((await get(center, other)).unread, 0);
+    const bulk = "/notifications/read-all";
+    await patch(bulk, { through: inbox.latest }, null, 401);
+    await patch(bulk, { through: "invalid" }, op, 400);
+    await patch(bulk, { through: inbox.latest }, other, 200);
+    assert.equal((await get(center, op)).unread, inbox.unread);
+    await patch(bulk, { through: inbox.latest }, op, 200);
+    assert.equal((await get(center, op)).unread, 0);
+    assert.ok((await get(center, s)).unread > 0);
     await request("GET", uri, null, other, 404);
     await request(
       "GET",
@@ -279,7 +292,18 @@ test(
       payment_received: true,
       amount: q.total_amount,
     };
+    const forOrder = (item) => item.message.startsWith(ready.order_number + " ");
+    for (const account of [s, op]) {
+      assert.ok((await get(center, account)).items.some(forOrder));
+    }
     await post(uri + "/collect", receipt, op);
+    for (const account of [s, op]) {
+      const after = await get(center, account);
+      assert.equal(after.items.some(forOrder), false);
+      assert.equal(after.unread, 0);
+      assert.equal((await get("/notifications", account)).some(forOrder), false);
+      assert.ok(after.items.some((item) => item.message.includes("#" + linked.id)));
+    }
     await post(uri + "/collect", receipt, op, 409);
     assert.equal((await get("/orders/active", s)).length, 0);
     assert.equal((await get("/orders", s))[0].pickup_code, null);

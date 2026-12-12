@@ -1,7 +1,9 @@
+import Toast from "../components/common/Toast";
 import { useEffect, useState } from "react";
 import { authService } from "../services/authService";
 import { Session } from "./session";
 export default function AuthContext({ children }) {
+  const [passwordChanged, setPasswordChanged] = useState(false);
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -34,6 +36,7 @@ export default function AuthContext({ children }) {
       value={{
         user,
         setUser,
+        setPasswordChanged,
         loading,
         error,
         retry: () => {
@@ -43,6 +46,12 @@ export default function AuthContext({ children }) {
       }}
     >
       {children}
+      {passwordChanged && !user && (
+        <div className="theme toast-stack">
+          <Toast item={{ title: "Password updated", message: "Sign in with your new password." }}
+            dismiss={() => setPasswordChanged(false)} />
+        </div>
+      )}
     </Session.Provider>
   );
 }

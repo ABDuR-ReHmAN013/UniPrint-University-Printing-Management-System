@@ -10,6 +10,7 @@ router.use(authenticated);
 router.get("/pricing", portal.prices);
 router.patch("/users/profile", portal.editProfile);
 router.get("/notifications", portal.notifications);
+router.patch("/notifications/read-all", portal.readAll);
 router.patch("/notifications/:id/read", portal.read);
 router.get("/student/dashboard", student, portal.studentDashboard);
 router.get("/operator/dashboard", operator, portal.operatorDashboard);

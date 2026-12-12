@@ -14,22 +14,27 @@ export function useResource(path, poll = false) {
         if (!controller.signal.aborted) set({ data, loading: false });
       } catch (e) {
         if (!controller.signal.aborted)
-          set({ error: e.message, loading: false });
+          set((old) => ({ ...(typeof poll === "number" ? old : {}), error: e.message, loading: false }));
       } finally {
         busy = false;
       }
     }
+    function resume() {
+      if (!document.hidden) fetchData();
+    }
     fetchData();
-    if (poll) window.addEventListener("focus", fetchData);
+    if (poll) {
+      window.addEventListener("focus", resume);
+      document.addEventListener("visibilitychange", resume);
+    }
     const timer = poll
-      ? setInterval(() => {
-          if (!document.hidden) fetchData();
-        }, 12000)
+      ? setInterval(resume, typeof poll === "number" ? poll : 12000)
       : null;
     return () => {
       controller.abort();
       clearInterval(timer);
-      window.removeEventListener("focus", fetchData);
+      window.removeEventListener("focus", resume);
+      document.removeEventListener("visibilitychange", resume);
     };
   }, [path, poll, revision]);
   return { ...state, reload };
